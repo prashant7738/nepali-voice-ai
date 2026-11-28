@@ -44,9 +44,11 @@ export async function POST(req: Request) {
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       mode: 'cascade',
-      intent: { language: lang, optimizeFor: 'latency' },
-      systemPrompt: cfg.systemPrompt,
-      firstMessage: cfg.firstMessage,
+      // The game runs on a Speko agent (scripts/sync-ukhan-agent.mts) that carries
+      // proverb keywords for speech recognition; fall back to an inline prompt.
+      ...(game && process.env.UKHAN_AGENT_ID
+        ? { agentId: process.env.UKHAN_AGENT_ID }
+        : { intent: { language: lang, optimizeFor: 'latency' }, systemPrompt: cfg.systemPrompt, firstMessage: cfg.firstMessage }),
       maxDurationSeconds: maxSeconds,
       ttlSeconds: 300,
       metadata: { app: 'nepali-voice-ai', language: lang, mode: game ? 'ukhan' : 'chat' },
