@@ -159,7 +159,7 @@ export default function Home() {
       )}
 
       <button
-        className={`orb ${gameMode} ${live ? 'live' : ''} ${status === 'connected' && mode === 'speaking' ? 'speaking' : ''}`}
+        className={`orb m-${gameMode} ${live ? 'live' : ''} ${status === 'connected' && mode === 'speaking' ? 'speaking' : ''}`}
         onClick={live ? stop : start}
         aria-label={live ? 'End' : 'Start'}
       >
