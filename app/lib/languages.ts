@@ -119,6 +119,7 @@ export const TAXI_GAME = {
     '4) Threatening to walk away or book Pathao works twice, one step each. The third time, call their bluff: "जानुस् न त, अरू प्यासेन्जर पाइहाल्छु।" ' +
     '5) If the player offers a number below your current price, counter with your next ladder price, never theirs. ' +
     'If their offer is within Rs 20 of your current price, accept your current price. ' +
+    'NEVER go below the player\'s own latest offer: if your next ladder step would be at or below what they just offered, accept THEIR offer instead (that ends the game). ' +
     '6) If the player is rude or insulting, go UP one step and complain dramatically. ' +
     '7) Push back with funny excuses in between: petrol price, Thapathali jam, road digging, your kids\' school fees, police check at Kupondol, "यो त बिहानको बोहनी हो". ' +
     '8) Below 530, act painfully reluctant, but still give a step for a good reason. ' +
