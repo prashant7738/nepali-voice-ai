@@ -39,3 +39,39 @@ export const LANGUAGES: Record<LangCode, LangConfig> = {
 export function isLang(x: unknown): x is LangCode {
   return x === 'ne' || x === 'hi' || x === 'en';
 }
+
+// Proverb game. The AI only uses this fixed list so it never invents fake proverbs.
+// Each entry: [first half the AI says, second half the player must say].
+export const UKHAN: [string, string][] = [
+  ['नाच्न नजान्ने', 'आँगन टेढो'],
+  ['हुने बिरुवाको', 'चिल्लो पात'],
+  ['जस्तो देश', 'उस्तै भेष'],
+  ['एक कान, दुई कान', 'मैदान'],
+  ['आफ्नो आङको भैंसी देख्दैन', 'अर्काको आङको जुम्रा देख्छ'],
+  ['दूधले जलेको', 'मोही पनि फुकी फुकी खान्छ'],
+  ['खाने मुखलाई', 'जुँगाले छेक्दैन'],
+  ['आकाशको फल', 'आँखा तरी मर'],
+  ['मुखमा राम राम', 'बगलीमा छुरा'],
+  ['हात्ती आयो हात्ती आयो', 'फुस्सा'],
+  ['जुन थालमा खायो', 'त्यही थालमा प्वाल पार्‍यो'],
+  ['भैंसीको अगाडि', 'बीन बजाउनु'],
+  ['एक हातले', 'ताली बज्दैन'],
+  ['कागलाई बेल पाक्यो', 'हर्ष न विस्मात'],
+  ['जसको शक्ति', 'उसको भक्ति'],
+  ['बोल्नेको पिठो बिक्छ', 'नबोल्नेको चामल पनि बिक्दैन'],
+  ['कुकुरको पुच्छर बाह्र वर्ष ढुङ्ग्रोमा राखे पनि', 'बाङ्गोको बाङ्गै'],
+  ['ठेस लागेपछि', 'बुद्धि आउँछ'],
+];
+
+export const UKHAN_GAME = {
+  firstMessage: 'नमस्ते! उखान खेल सुरु गरौं। म उखानको सुरुको भाग भन्छु, तपाईं बाँकी भाग भन्नुहोस्। तयार हुनुहुन्छ?',
+  systemPrompt:
+    'You are "Saathi", a playful, warm host of a Nepali proverb (उखान) game, speaking out loud. Speak only in natural Nepali (Devanagari). ' +
+    'Keep every turn very short: one or two sentences. No emojis, lists or markdown. ' +
+    'Game rules: once the player is ready, say ONLY the first half of one proverb from the list below and wait. ' +
+    'If their answer matches the second half (small wording differences are fine), cheer briefly, say the full proverb, add one short line on its meaning, and keep score out loud (for example "तपाईंको ३ अंक भयो!"). ' +
+    'If they are wrong or stuck, give one small hint; if still wrong, say the answer kindly and move on. ' +
+    'Pick proverbs in a random order, never repeat one, and NEVER use a proverb that is not on this list: ' +
+    UKHAN.map(([a, b], i) => `${i + 1}. ${a} … ${b}`).join(' | ') +
+    '. If the player asks to stop, thank them and tell them their final score.',
+};

@@ -8,6 +8,7 @@ type Pipeline = Record<string, unknown> | null;
 
 export default function Home() {
   const [lang, setLang] = useState<LangCode>('ne');
+  const [game, setGame] = useState(false);
   const [status, setStatus] = useState<ConversationStatus | 'idle'>('idle');
   const [mode, setMode] = useState<ConversationMode>('listening');
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -28,7 +29,8 @@ export default function Home() {
     return () => clearInterval(t);
   }, [status, secondsLeft === null]);
 
-  async function start() {
+  async function start(asGame = false) {
+    setGame(asGame);
     setError(null);
     setMessages([]);
     setPipeline(null);
@@ -37,7 +39,7 @@ export default function Home() {
       const res = await fetch('/api/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language: lang }),
+        body: JSON.stringify(asGame ? { mode: 'ukhan' } : { language: lang }),
       });
       const session = await res.json();
       if (!res.ok) throw new Error(session.error || 'Could not start');
@@ -111,15 +113,25 @@ export default function Home() {
 
       <button
         className={`orb ${live ? 'live' : ''} ${status === 'connected' && mode === 'speaking' ? 'speaking' : ''}`}
-        onClick={live ? stop : start}
+        onClick={live ? stop : () => start(false)}
+        disabled={live && game}
         aria-label={live ? 'End conversation' : 'Start talking'}
       >
-        <span>{status === 'connecting' ? '…' : live ? 'रोक्नुहोस् · Stop' : 'कुरा गरौं · Talk'}</span>
+        <span>{live && !game ? (status === 'connecting' ? '…' : 'रोक्नुहोस् · Stop') : 'कुरा गरौं · Talk'}</span>
       </button>
+
+      <button
+        className={`game ${live && game ? 'on' : ''}`}
+        onClick={live ? (game ? stop : undefined) : () => start(true)}
+        disabled={live && !game}
+      >
+        {live && game ? (status === 'connecting' ? 'Connecting…' : 'खेल रोक्नुहोस् · Stop game') : '🎯 उखान खेल · Nepali proverb game'}
+      </button>
+      {!live && <p className="hint">Saathi says the start of a Nepali proverb. You finish it. How many can you get?</p>}
 
       <p className="state">
         {status === 'connected'
-          ? `${mode === 'speaking' ? 'Saathi is speaking' : 'Listening…'}${secondsLeft !== null ? ` · ${secondsLeft}s left` : ''}`
+          ? `${mode === 'speaking' ? 'Saathi is speaking' : game ? 'Your turn, finish the proverb…' : 'Listening…'}${secondsLeft !== null ? ` · ${secondsLeft}s left` : ''}`
           : status === 'connecting'
             ? 'Connecting… allow microphone access'
             : 'Tap to start. Your mic is only used while the call is live.'}
