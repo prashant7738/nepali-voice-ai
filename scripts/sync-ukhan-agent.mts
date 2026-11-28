@@ -4,7 +4,7 @@ import { NEPALI_VOICE, UKHAN_GAME, UKHAN_KEYWORDS } from '../app/lib/languages.t
 
 const id = process.argv[2];
 const body = {
-  name: 'Saathi - Nepali proverb game',
+  name: 'Gaff AI - Nepali proverb game',
   systemPrompt: UKHAN_GAME.systemPrompt,
   firstMessage: UKHAN_GAME.firstMessage,
   intent: { language: 'ne', optimizeFor: 'latency' },
@@ -14,7 +14,7 @@ const body = {
     keywords: UKHAN_KEYWORDS,
     prompt: 'A Nepali proverb (उखान) quiz. The speaker completes well-known Nepali proverbs.',
   },
-  // Give players a moment to think before Saathi jumps in.
+  // Give players a moment to think before Gaff jumps in.
   turnHandling: { endpointing: { minDelay: 600, maxDelay: 3000 } },
 };
 const res = await fetch(`https://api.speko.dev/v1/agents${id ? `/${id}` : ''}`, {

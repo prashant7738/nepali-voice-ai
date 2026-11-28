@@ -28,7 +28,7 @@ export async function GET(req: Request) {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 30 }}>
           <div style={{ display: 'flex', fontWeight: 700, color: '#c8102e' }}>Can you beat me? Play by voice:</div>
-          <div style={{ display: 'flex', color: '#6b6359' }}>nepali-voice-ai.vercel.app</div>
+          <div style={{ display: 'flex', color: '#6b6359' }}>gaff-ai.vercel.app</div>
         </div>
       </div>
     ),

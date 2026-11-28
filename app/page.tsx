@@ -9,8 +9,8 @@ type Pipeline = Record<string, unknown> | null;
 
 const MODES: { id: GameMode; label: string; blurb: string; cta: string }[] = [
   { id: 'taxi', label: '🚕 Taxi', blurb: `Ram dai wants Rs ${TAXI_START} from Thamel to Patan. Bargain him down in Nepali. How low can you go?`, cta: 'मोलमोलाई गरौं · Bargain' },
-  { id: 'ukhan', label: '🎯 उखान', blurb: 'Saathi says the start of a Nepali proverb. You finish it. How many can you get?', cta: 'खेल सुरु · Play' },
-  { id: 'chat', label: '💬 Talk', blurb: 'Just talk with Saathi in Nepali, Hindi or English.', cta: 'कुरा गरौं · Talk' },
+  { id: 'ukhan', label: '🎯 उखान', blurb: 'Gaff says the start of a Nepali proverb. You finish it. How many can you get?', cta: 'खेल सुरु · Play' },
+  { id: 'chat', label: '💬 Talk', blurb: 'Just chat (gaff) with Gaff AI in Nepali, Hindi or English.', cta: 'कुरा गरौं · Talk' },
 ];
 
 export default function Home() {
@@ -111,13 +111,13 @@ export default function Home() {
 
   const live = status === 'connected' || status === 'connecting';
   const current = MODES.find((m) => m.id === gameMode)!;
-  const speaker = gameMode === 'taxi' ? 'Ram dai' : 'Saathi';
+  const speaker = gameMode === 'taxi' ? 'Ram dai' : 'Gaff';
 
   return (
     <main className="wrap">
       <header>
-        <h1>साथी · Saathi</h1>
-        <p className="sub">Voice AI that speaks Nepali. Play a game or just talk.</p>
+        <h1>गफ · Gaff AI</h1>
+        <p className="sub">The voice AI that actually speaks Nepali. Play a game or just chat.</p>
       </header>
 
       <div className="modes" role="tablist" aria-label="Mode">
@@ -229,7 +229,7 @@ function ResultCard({ r, final }: { r: Result; final: boolean }) {
           >
             {copied ? 'Copied!' : 'Copy link'}
           </button>
-          <a href={`/api/card?${qs}`} download="saathi-score.png">Save image</a>
+          <a href={`/api/card?${qs}`} download="gaff-ai-score.png">Save image</a>
         </div>
       )}
     </section>

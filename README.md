@@ -1,4 +1,4 @@
-# साथी · Saathi: a voice AI that speaks Nepali
+# गफ · Gaff AI: the voice AI that speaks Nepali
 
 Talk to an AI out loud in **Nepali, Hindi or English**. Built on [Speko](https://speko.ai), which benchmarks speech-to-text, LLM and text-to-speech providers per language and routes every call to the best stack, with automatic failover.
 
