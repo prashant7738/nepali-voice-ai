@@ -4,3 +4,4 @@ node_modules
 !.env.example
 bench/*.bin
 bench/*.wav
+bench/*.h
