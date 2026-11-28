@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { LANGUAGES, UKHAN_GAME, isLang, type LangCode } from '../../lib/languages';
+import { LANGUAGES, TAXI_GAME, UKHAN_GAME, isLang, type LangCode } from '../../lib/languages';
 
 const SPEKO_API = 'https://api.speko.dev';
 
@@ -34,9 +34,10 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const game = body?.mode === 'ukhan';
-  const lang: LangCode = game ? 'ne' : isLang(body?.language) ? body.language : 'ne';
-  const cfg = game ? UKHAN_GAME : LANGUAGES[lang];
+  const mode: 'chat' | 'ukhan' | 'taxi' = body?.mode === 'ukhan' || body?.mode === 'taxi' ? body.mode : 'chat';
+  const game = mode === 'ukhan';
+  const lang: LangCode = mode !== 'chat' ? 'ne' : isLang(body?.language) ? body.language : 'ne';
+  const cfg = mode === 'ukhan' ? UKHAN_GAME : mode === 'taxi' ? TAXI_GAME : LANGUAGES[lang];
   const maxSeconds = Math.max(30, Number(process.env.MAX_SESSION_SECONDS ?? 180));
 
   const res = await fetch(`${SPEKO_API}/v1/sessions`, {
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
         : { intent: { language: lang, optimizeFor: 'latency' }, systemPrompt: cfg.systemPrompt, firstMessage: cfg.firstMessage }),
       maxDurationSeconds: maxSeconds,
       ttlSeconds: 300,
-      metadata: { app: 'nepali-voice-ai', language: lang, mode: game ? 'ukhan' : 'chat' },
+      metadata: { app: 'nepali-voice-ai', language: lang, mode },
     }),
   });
 

@@ -2,22 +2,31 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ConversationMessage, ConversationMode, ConversationStatus, VoiceConversation } from '@spekoai/client';
-import { LANGUAGES, type LangCode } from './lib/languages';
+import { LANGUAGES, TAXI_START, type LangCode } from './lib/languages';
+import { detectResult, shareText, type GameMode, type Result } from './lib/results';
 
 type Pipeline = Record<string, unknown> | null;
 
+const MODES: { id: GameMode; label: string; blurb: string; cta: string }[] = [
+  { id: 'taxi', label: '🚕 Taxi', blurb: `Ram dai wants Rs ${TAXI_START} from Thamel to Patan. Bargain him down in Nepali. How low can you go?`, cta: 'मोलमोलाई गरौं · Bargain' },
+  { id: 'ukhan', label: '🎯 उखान', blurb: 'Saathi says the start of a Nepali proverb. You finish it. How many can you get?', cta: 'खेल सुरु · Play' },
+  { id: 'chat', label: '💬 Talk', blurb: 'Just talk with Saathi in Nepali, Hindi or English.', cta: 'कुरा गरौं · Talk' },
+];
+
 export default function Home() {
+  const [gameMode, setGameMode] = useState<GameMode>('taxi');
   const [lang, setLang] = useState<LangCode>('ne');
-  const [game, setGame] = useState(false);
   const [status, setStatus] = useState<ConversationStatus | 'idle'>('idle');
   const [mode, setMode] = useState<ConversationMode>('listening');
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [pipeline, setPipeline] = useState<Pipeline>(null);
+  const [result, setResult] = useState<Result | null>(null);
   const convRef = useRef<VoiceConversation | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const endTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => void convRef.current?.endSession(), []);
   useEffect(() => {
@@ -29,17 +38,30 @@ export default function Home() {
     return () => clearInterval(t);
   }, [status, secondsLeft === null]);
 
-  async function start(asGame = false) {
-    setGame(asGame);
+  // Watch the agent's lines for a closed taxi deal or a proverb score.
+  useEffect(() => {
+    if (gameMode === 'chat') return;
+    const agentText = messages.filter((m) => m.source === 'agent').map((m) => m.text).join(' ');
+    const r = detectResult(gameMode, agentText);
+    if (!r) return;
+    setResult(r);
+    // A taxi deal ends the game: let the goodbye line play, then hang up.
+    if (r.game === 'taxi' && !endTimer.current) endTimer.current = setTimeout(() => void stop(), 7000);
+  }, [messages, gameMode]);
+
+  async function start() {
     setError(null);
     setMessages([]);
     setPipeline(null);
+    setResult(null);
+    if (endTimer.current) clearTimeout(endTimer.current);
+    endTimer.current = null;
     setStatus('connecting');
     try {
       const res = await fetch('/api/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(asGame ? { mode: 'ukhan' } : { language: lang }),
+        body: JSON.stringify(gameMode === 'chat' ? { language: lang } : { mode: gameMode }),
       });
       const session = await res.json();
       if (!res.ok) throw new Error(session.error || 'Could not start');
@@ -88,55 +110,72 @@ export default function Home() {
   }
 
   const live = status === 'connected' || status === 'connecting';
+  const current = MODES.find((m) => m.id === gameMode)!;
+  const speaker = gameMode === 'taxi' ? 'Ram dai' : 'Saathi';
 
   return (
     <main className="wrap">
       <header>
         <h1>साथी · Saathi</h1>
-        <p className="sub">A voice AI you can talk to in Nepali, Hindi or English.</p>
+        <p className="sub">Voice AI that speaks Nepali. Play a game or just talk.</p>
       </header>
 
-      <div className="langs" role="radiogroup" aria-label="Language">
-        {(Object.keys(LANGUAGES) as LangCode[]).map((code) => (
+      <div className="modes" role="tablist" aria-label="Mode">
+        {MODES.map((m) => (
           <button
-            key={code}
-            role="radio"
-            aria-checked={lang === code}
-            className={lang === code ? 'lang on' : 'lang'}
+            key={m.id}
+            role="tab"
+            aria-selected={gameMode === m.id}
+            className={gameMode === m.id ? 'mode on' : 'mode'}
             disabled={live}
-            onClick={() => setLang(code)}
+            onClick={() => {
+              setGameMode(m.id);
+              setResult(null);
+              setMessages([]);
+              setPipeline(null);
+            }}
           >
-            {LANGUAGES[code].label}
+            {m.label}
           </button>
         ))}
       </div>
+      <p className="hint">{current.blurb}</p>
+
+      {gameMode === 'chat' && (
+        <div className="langs" role="radiogroup" aria-label="Language">
+          {(Object.keys(LANGUAGES) as LangCode[]).map((code) => (
+            <button
+              key={code}
+              role="radio"
+              aria-checked={lang === code}
+              className={lang === code ? 'lang on' : 'lang'}
+              disabled={live}
+              onClick={() => setLang(code)}
+            >
+              {LANGUAGES[code].label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <button
-        className={`orb ${live ? 'live' : ''} ${status === 'connected' && mode === 'speaking' ? 'speaking' : ''}`}
-        onClick={live ? stop : () => start(false)}
-        disabled={live && game}
-        aria-label={live ? 'End conversation' : 'Start talking'}
+        className={`orb ${gameMode} ${live ? 'live' : ''} ${status === 'connected' && mode === 'speaking' ? 'speaking' : ''}`}
+        onClick={live ? stop : start}
+        aria-label={live ? 'End' : 'Start'}
       >
-        <span>{live && !game ? (status === 'connecting' ? '…' : 'रोक्नुहोस् · Stop') : 'कुरा गरौं · Talk'}</span>
+        <span>{status === 'connecting' ? '…' : live ? 'रोक्नुहोस् · Stop' : current.cta}</span>
       </button>
-
-      <button
-        className={`game ${live && game ? 'on' : ''}`}
-        onClick={live ? (game ? stop : undefined) : () => start(true)}
-        disabled={live && !game}
-      >
-        {live && game ? (status === 'connecting' ? 'Connecting…' : 'खेल रोक्नुहोस् · Stop game') : '🎯 उखान खेल · Nepali proverb game'}
-      </button>
-      {!live && <p className="hint">Saathi says the start of a Nepali proverb. You finish it. How many can you get?</p>}
 
       <p className="state">
         {status === 'connected'
-          ? `${mode === 'speaking' ? 'Saathi is speaking' : game ? 'Your turn, finish the proverb…' : 'Listening…'}${secondsLeft !== null ? ` · ${secondsLeft}s left` : ''}`
+          ? `${mode === 'speaking' ? `${speaker} is speaking` : 'Your turn…'}${secondsLeft !== null ? ` · ${secondsLeft}s left` : ''}`
           : status === 'connecting'
             ? 'Connecting… allow microphone access'
             : 'Tap to start. Your mic is only used while the call is live.'}
       </p>
       {error && <p className="err">{error}</p>}
+
+      {result && <ResultCard r={result} final={!live} />}
 
       <div className="chat" ref={scrollRef}>
         {messages
@@ -161,6 +200,39 @@ export default function Home() {
         <a href="https://github.com/prashant7738/nepali-voice-ai">GitHub</a>.
       </footer>
     </main>
+  );
+}
+
+function ResultCard({ r, final }: { r: Result; final: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const qs = r.game === 'taxi' ? `g=taxi&v=${r.fare}` : `g=ukhan&v=${r.score}`;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const url = `${origin}/s?${qs}`;
+  const text = shareText(r);
+  const enc = encodeURIComponent;
+  return (
+    <section className="result">
+      <div className="big">{r.game === 'taxi' ? `Rs ${r.fare}` : `${r.score} ✓`}</div>
+      <p>{r.game === 'taxi' ? `You got Ram dai down from Rs ${TAXI_START}!` : final ? 'Final proverb score' : 'Proverb score so far'}</p>
+      {final && (
+        <div className="share">
+          <a href={`https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`} target="_blank" rel="noreferrer">Share on X</a>
+          <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={`https://wa.me/?text=${enc(`${text} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(`${text} ${url}`);
+                setCopied(true);
+              } catch {}
+            }}
+          >
+            {copied ? 'Copied!' : 'Copy link'}
+          </button>
+          <a href={`/api/card?${qs}`} download="saathi-score.png">Save image</a>
+        </div>
+      )}
+    </section>
   );
 }
 
