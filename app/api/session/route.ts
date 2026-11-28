@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { LANGUAGES, TAXI_GAME, UKHAN_GAME, isLang, type LangCode } from '../../lib/languages';
+import { LANGUAGES, NEPALI_VOICE, TAXI_GAME, UKHAN_GAME, isLang, type LangCode } from '../../lib/languages';
 
 const SPEKO_API = 'https://api.speko.dev';
 
@@ -50,6 +50,7 @@ export async function POST(req: Request) {
       ...(game && process.env.UKHAN_AGENT_ID
         ? { agentId: process.env.UKHAN_AGENT_ID }
         : { intent: { language: lang, optimizeFor: 'latency' }, systemPrompt: cfg.systemPrompt, firstMessage: cfg.firstMessage }),
+      ...(lang === 'ne' ? NEPALI_VOICE : {}),
       maxDurationSeconds: maxSeconds,
       ttlSeconds: 300,
       metadata: { app: 'nepali-voice-ai', language: lang, mode },

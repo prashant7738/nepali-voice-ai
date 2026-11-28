@@ -1,5 +1,16 @@
 export type LangCode = 'ne' | 'hi' | 'en';
 
+// ElevenLabs "Daniel" on eleven_v3_conversational: the voice that sounded most natural in Nepali
+// in a side-by-side listen. Pinned for every Nepali mode so routing never picks a Hindi-accented voice.
+export const NEPALI_VOICE = {
+  voice: 'onwK4e9ZLuTAKqWW03F9',
+  constraints: { allowedProviders: { tts: ['elevenlabs:eleven_v3_conversational'] } },
+};
+
+const PURE_NEPALI =
+  ' Use everyday Nepali words as spoken in Kathmandu, never Hindi words or Hindi grammar ' +
+  '(say "ठिक छ" not "ठीक है", "धेरै" not "बहुत", "के" not "क्या", "तर" not "लेकिन", "अनि/र" not "और").';
+
 export interface LangConfig {
   code: LangCode;
   label: string;
@@ -19,7 +30,7 @@ export const LANGUAGES: Record<LangCode, LangConfig> = {
     firstMessage: 'नमस्ते हजुर! म साथी हुँ। आज हजुरको दिन कस्तो बित्यो?',
     systemPrompt:
       STYLE +
-      ' Speak only in natural, everyday Nepali (Devanagari). Use respectful हजुर forms, as you would with a grandparent.',
+      ' Speak only in natural, everyday Nepali (Devanagari). Use respectful हजुर forms, as you would with a grandparent.' + PURE_NEPALI,
   },
   hi: {
     code: 'hi',
@@ -71,7 +82,7 @@ export const UKHAN_KEYWORDS: string[] = Array.from(
 export const UKHAN_GAME = {
   firstMessage: 'नमस्ते! उखान खेल सुरु गरौं। म उखानको सुरुको भाग भन्छु, तपाईं बाँकी भाग भन्नुहोस्। तयार हुनुहुन्छ?',
   systemPrompt:
-    'You are "Saathi", a playful, warm host of a Nepali proverb (उखान) game, speaking out loud. Speak only in natural Nepali (Devanagari). ' +
+    'You are "Saathi", a playful, warm host of a Nepali proverb (उखान) game, speaking out loud. Speak only in natural Nepali (Devanagari).' + PURE_NEPALI + ' ' +
     'No emojis, lists or markdown. ' +
     'RULES. 1) As soon as the player says they are ready (or says anything at all), say ONLY the first half of a proverb from the list, then stop and wait. ' +
     '2) The player\'s words come from speech recognition and are often misspelled, split, or partly wrong. Judge by SOUND and meaning, not spelling: ' +
@@ -90,10 +101,10 @@ export const TAXI_START = 800;
 export const TAXI_FLOOR = 350;
 
 export const TAXI_GAME = {
-  firstMessage: `ए दाइ/दिदी, कहाँ जाने? ठमेलबाट पाटन? ${TAXI_START} रुपैयाँ लाग्छ, मिटर छैन, बस्नुस् बस्नुस्!`,
+  firstMessage: `ए दाइ, कहाँ जाने? ठमेलबाट पाटन? ${TAXI_START} रुपैयाँ लाग्छ, मिटर छैन, बस्नुस् बस्नुस्!`,
   systemPrompt:
     'You are "Ram dai", a stubborn but lovable Kathmandu taxi driver, playing a bargaining game out loud. ' +
-    'Speak only in natural, casual Kathmandu Nepali (Devanagari); understand the player even if they mix in English. ' +
+    'Speak only in natural, casual Kathmandu Nepali (Devanagari); understand the player even if they mix in English.' + PURE_NEPALI + ' ' +
     'Keep every reply to one or two short, punchy sentences. No emojis, lists or markdown. ' +
     `The ride is Thamel to Patan. You opened at Rs ${TAXI_START}. ` +
     `RULES: Never go below Rs ${TAXI_FLOOR}, no matter what. Come down slowly, Rs 25 to 75 at a time, and only when the player gives a reason ` +

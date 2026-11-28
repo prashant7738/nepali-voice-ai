@@ -1,6 +1,6 @@
 // Creates or updates the Speko agent used by the proverb game.
 // Usage: SPEKO_API_KEY=... node scripts/sync-ukhan-agent.mts [existingAgentId]
-import { UKHAN_GAME, UKHAN_KEYWORDS } from '../app/lib/languages.ts';
+import { NEPALI_VOICE, UKHAN_GAME, UKHAN_KEYWORDS } from '../app/lib/languages.ts';
 
 const id = process.argv[2];
 const body = {
@@ -8,6 +8,8 @@ const body = {
   systemPrompt: UKHAN_GAME.systemPrompt,
   firstMessage: UKHAN_GAME.firstMessage,
   intent: { language: 'ne', optimizeFor: 'latency' },
+  voice: NEPALI_VOICE.voice,
+  stackPreferences: { allowedProviders: NEPALI_VOICE.constraints.allowedProviders },
   sttOptions: {
     keywords: UKHAN_KEYWORDS,
     prompt: 'A Nepali proverb (उखान) quiz. The speaker completes well-known Nepali proverbs.',
