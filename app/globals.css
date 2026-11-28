@@ -63,3 +63,12 @@ footer a { color: inherit; }
 .result p { margin: 4px 0 10px; color: var(--muted); }
 .share { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .share a, .share button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 8px 12px; border-radius: 999px; font-size: .9rem; text-decoration: none; cursor: pointer; }
+.live { margin: 8px 0 0; font-size: .9rem; font-weight: 600; color: var(--accent); }
+.nick { width: 100%; max-width: 320px; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 1rem; text-align: center; }
+.board { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.board h2 { margin: 0 0 8px; font-size: 1rem; }
+.board ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.board li span { display: inline-block; min-width: 60%; }
+.board li b { float: right; font-family: ui-monospace, monospace; }
+.muted { color: var(--muted); margin: 4px 0 0; }
+.small { font-size: .78rem; }

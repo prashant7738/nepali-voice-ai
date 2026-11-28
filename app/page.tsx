@@ -6,6 +6,10 @@ import { LANGUAGES, TAXI_START, type LangCode } from './lib/languages';
 import { detectResult, shareText, type GameMode, type Result } from './lib/results';
 
 type Pipeline = Record<string, unknown> | null;
+type Board = {
+  plays: number; playsToday: number; deals: number; bestFare: number | null;
+  taxi: { nick: string; value: number; at: string }[]; ukhan: { nick: string; value: number; at: string }[];
+};
 
 const MODES: { id: GameMode; label: string; blurb: string; cta: string }[] = [
   { id: 'taxi', label: '🚕 Taxi', blurb: `Ram dai wants Rs ${TAXI_START} from Thamel to Patan. Bargain him down in Nepali. How low can you go?`, cta: 'मोलमोलाई गरौं · Bargain' },
@@ -23,12 +27,18 @@ export default function Home() {
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [pipeline, setPipeline] = useState<Pipeline>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [nickname, setNickname] = useState('');
+  const [board, setBoard] = useState<Board | null>(null);
   const convRef = useRef<VoiceConversation | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const endTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => void convRef.current?.endSession(), []);
+  useEffect(() => {
+    try { setNickname(localStorage.getItem('gaff-nick') ?? ''); } catch {}
+    void loadBoard();
+  }, []);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 1e9, behavior: 'smooth' });
   }, [messages]);
@@ -61,7 +71,7 @@ export default function Home() {
       const res = await fetch('/api/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(gameMode === 'chat' ? { language: lang } : { mode: gameMode }),
+        body: JSON.stringify(gameMode === 'chat' ? { language: lang } : { mode: gameMode, nickname }),
       });
       const session = await res.json();
       if (!res.ok) throw new Error(session.error || 'Could not start');
@@ -80,6 +90,8 @@ export default function Home() {
           setStatus('disconnected');
           if (d.reason === 'error') setError(d.message || 'The connection dropped. Please try again.');
           void loadPipeline();
+          // The finished game shows up on the board once Speko has the transcript.
+          setTimeout(() => void loadBoard(), 4000);
         },
         onError: (e) => console.warn(e),
       });
@@ -87,6 +99,13 @@ export default function Home() {
       setStatus('idle');
       setError(e instanceof Error ? e.message : String(e));
     }
+  }
+
+  async function loadBoard() {
+    try {
+      const r = await fetch('/api/leaderboard');
+      if (r.ok) setBoard(await r.json());
+    } catch {}
   }
 
   async function stop() {
@@ -118,6 +137,12 @@ export default function Home() {
       <header>
         <h1>गफ · Gaff AI</h1>
         <p className="sub">The voice AI that actually speaks Nepali. Play a game or just chat.</p>
+        {board && board.plays > 0 && (
+          <p className="live">
+            🔥 {board.plays} games played{board.playsToday ? ` · ${board.playsToday} today` : ''}
+            {board.bestFare ? ` · best taxi fare Rs ${board.bestFare}` : ''}
+          </p>
+        )}
       </header>
 
       <div className="modes" role="tablist" aria-label="Mode">
@@ -158,6 +183,20 @@ export default function Home() {
         </div>
       )}
 
+      {gameMode !== 'chat' && (
+        <input
+          className="nick"
+          placeholder="Your name for the leaderboard (optional)"
+          maxLength={16}
+          value={nickname}
+          disabled={live}
+          onChange={(e) => {
+            setNickname(e.target.value);
+            try { localStorage.setItem('gaff-nick', e.target.value); } catch {}
+          }}
+        />
+      )}
+
       <button
         className={`orb m-${gameMode} ${live ? 'live' : ''} ${status === 'connected' && mode === 'speaking' ? 'speaking' : ''}`}
         onClick={live ? stop : start}
@@ -186,6 +225,25 @@ export default function Home() {
             </div>
           ))}
       </div>
+
+      {board && gameMode !== 'chat' && (
+        <section className="board">
+          <h2>{gameMode === 'taxi' ? '🏆 Lowest fares' : '🏆 Proverb champions'}</h2>
+          {(gameMode === 'taxi' ? board.taxi : board.ukhan).length === 0 ? (
+            <p className="muted">No scores yet. Be the first!</p>
+          ) : (
+            <ol>
+              {(gameMode === 'taxi' ? board.taxi : board.ukhan).map((r, i) => (
+                <li key={i}>
+                  <span>{r.nick}</span>
+                  <b>{gameMode === 'taxi' ? `Rs ${r.value}` : `${r.value} ✓`}</b>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="muted small">Scores are read from the real call transcripts, so they can't be faked.</p>
+        </section>
+      )}
 
       {pipeline && (
         <section className="route">

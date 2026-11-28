@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { cleanNickname } from '../../lib/nickname';
 import { LANGUAGES, NEPALI_VOICE, TAXI_GAME, UKHAN_GAME, isLang, type LangCode } from '../../lib/languages';
 
 const SPEKO_API = 'https://api.speko.dev';
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
   const game = mode === 'ukhan';
   const lang: LangCode = mode !== 'chat' ? 'ne' : isLang(body?.language) ? body.language : 'ne';
   const cfg = mode === 'ukhan' ? UKHAN_GAME : mode === 'taxi' ? TAXI_GAME : LANGUAGES[lang];
+  const nick = mode !== 'chat' ? cleanNickname(body?.nickname) : null;
   const maxSeconds = Math.max(30, Number(process.env.MAX_SESSION_SECONDS ?? 180));
 
   const res = await fetch(`${SPEKO_API}/v1/sessions`, {
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
       ...(lang === 'ne' ? NEPALI_VOICE : {}),
       maxDurationSeconds: maxSeconds,
       ttlSeconds: 300,
-      metadata: { app: 'nepali-voice-ai', language: lang, mode },
+      metadata: { app: 'nepali-voice-ai', language: lang, mode, ...(nick ? { nick } : {}) },
     }),
   });
 
